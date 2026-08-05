@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup | VIDYASETU-AI</title>
+  <script>
+    (() => {
+      const stored = localStorage.getItem("vidyasetu_theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = stored || (prefersDark ? "dark" : "light");
+      window.__VS_THEME = theme;
+      document.documentElement.dataset.theme = theme;
+      document.addEventListener("DOMContentLoaded", () => {
+        document.body.dataset.theme = theme;
+        if (typeof window.getToken === "function" && window.getToken()) {
+          window.location.replace("index.html");
+        }
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/style.css?v=6">
+  <link rel="stylesheet" href="../css/auth.css?v=6">
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+</head>
+<body class="auth-page simple-auth" data-page="signup">
+  <main class="simple-card">
+    <div class="simple-brand">
+      <span class="simple-brand__logo">V</span>
+      <div>
+        <strong>VIDYASETU-AI</strong>
+        <small>Offline Agent</small>
+      </div>
+    </div>
+    <h1>Create account</h1>
+    <p class="simple-subtitle">Join to start your offline workspace.</p>
+
+    <form id="signup-form" class="simple-form" novalidate>
+      <label>
+        <span>Username</span>
+        <input class="input" type="text" id="signup-username" name="username" placeholder="yourname" required>
+      </label>
+      <label>
+        <span>Email</span>
+        <input class="input" type="email" id="signup-email" name="email" placeholder="you@example.com" required>
+      </label>
+      <label>
+        <span>Password</span>
+        <input class="input" type="password" id="signup-password" name="password" placeholder="Create a password" required>
+      </label>
+      <label>
+        <span>Confirm Password</span>
+        <input class="input" type="password" id="signup-confirm-password" name="password_confirm" placeholder="Re-enter password" required>
+      </label>
+      <button class="btn btn--primary btn--block" type="submit" id="signup-submit">Signup</button>
+    </form>
+
+    <p class="simple-switch">Already have an account? <a href="login.html">Login</a></p>
+  </main>
+
+  <div id="toast-container" class="toast-stack"></div>
+
+  <script src="../js/theme.js?v=6"></script>
+  <script src="../js/auth.js?v=6"></script>
+  <script src="../js/api.js?v=6"></script>
+  <script src="../js/ui.js?v=6"></script>
+  <script src="../js/signup.js?v=6"></script>
+</body>
+</html>

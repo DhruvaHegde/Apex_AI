@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | VIDYASETU-AI</title>
+  <script>
+    (() => {
+      const stored = localStorage.getItem("vidyasetu_theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = stored || (prefersDark ? "dark" : "light");
+      window.__VS_THEME = theme;
+      document.documentElement.dataset.theme = theme;
+      document.addEventListener("DOMContentLoaded", () => {
+        document.body.dataset.theme = theme;
+        if (typeof window.getToken === "function" && window.getToken()) {
+          window.location.replace("index.html");
+        }
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/style.css?v=6">
+  <link rel="stylesheet" href="../css/auth.css?v=6">
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+</head>
+<body class="auth-page simple-auth" data-page="login">
+  <main class="simple-card">
+    <div class="simple-brand">
+      <span class="simple-brand__logo">V</span>
+      <div>
+        <strong>VIDYASETU-AI</strong>
+        <small>Offline Agent</small>
+      </div>
+    </div>
+    <h1>Login</h1>
+    <p class="simple-subtitle">Sign in to continue to your workspace.</p>
+
+    <form id="login-form" class="simple-form" novalidate>
+      <label>
+        <span>Email or Username</span>
+        <input class="input" type="text" id="login-identifier" name="identifier" placeholder="you@example.com" required>
+      </label>
+      <label>
+        <span>Password</span>
+        <input class="input" type="password" id="login-password" name="password" placeholder="Enter your password" required>
+      </label>
+      <button class="btn btn--primary btn--block" type="submit" id="login-submit">Login</button>
+    </form>
+
+    <p class="simple-switch">New here? <a href="signup.html">Create an account</a></p>
+  </main>
+
+  <div id="toast-container" class="toast-stack"></div>
+
+  <script src="../js/theme.js?v=6"></script>
+  <script src="../js/auth.js?v=6"></script>
+  <script src="../js/api.js?v=6"></script>
+  <script src="../js/ui.js?v=6"></script>
+  <script src="../js/login.js?v=6"></script>
+</body>
+</html>
