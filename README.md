@@ -13,7 +13,7 @@
 ### Key Features
 
 - ✅ **100% Offline** - No cloud APIs, no data leaving your machine
-- ✅ **Intelligent Model Routing** - Automatically switches between general knowledge and coding models
+- ✅ **Intelligent Model Routing** -- Automatically switches between general knowledge and coding models
 - ✅ **Streaming Responses** - Real-time token-by-token response streaming
 - ✅ **Chat Memory** - Persistent conversation history with SQLite
 - ✅ **RAG Support** - Upload PDFs to enhance responses with your own knowledge base
