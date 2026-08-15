@@ -63,12 +63,12 @@
 
   function initComposer() {
     const input = document.getElementById("chat-input");
-    if (!input || input.dataset.bound === "true") return;
+    if (!input || input.dataset.resizeBound === "true") return;
 
     const handler = () => autoResize(input);
     input.addEventListener("input", handler);
     handler();
-    input.dataset.bound = "true";
+    input.dataset.resizeBound = "true";
   }
 
   function initNewChatButton() {

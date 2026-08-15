@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | VIDYASETU-AI</title>
+  <title>Login | VIDYASETU-AI (Offline Agent)</title>
+
+  <!-- Preload fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
   <script>
     (() => {
       const stored = localStorage.getItem("vidyasetu_theme");
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const theme = stored || (prefersDark ? "dark" : "light");
+      const theme = stored || (prefersDark ? "dark" : "dark");
       window.__VS_THEME = theme;
       document.documentElement.dataset.theme = theme;
       document.addEventListener("DOMContentLoaded", () => {
@@ -19,43 +25,97 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=6">
-  <link rel="stylesheet" href="../css/auth.css?v=6">
+
+  <link rel="stylesheet" href="../css/style.css?v=13">
+  <link rel="stylesheet" href="../css/auth.css?v=13">
   <link rel="icon" href="../assets/logo.png" type="image/png">
 </head>
-<body class="auth-page simple-auth" data-page="login">
-  <main class="simple-card">
-    <div class="simple-brand">
-      <span class="simple-brand__logo">V</span>
-      <div>
-        <strong>VIDYASETU-AI</strong>
-        <small>Offline Agent</small>
+<body class="auth-page" data-page="login">
+  
+  <div class="auth-container">
+    
+    <!-- Left Showcase Column -->
+    <div class="auth-showcase">
+      <div class="showcase-badge">
+        <span class="showcase-badge__dot"></span>
+        <span>100% Offline Intelligence</span>
+      </div>
+
+      <div class="showcase-logo-wrap">
+        <img src="../assets/logo.png" alt="VIDYASETU-AI Official Logo" class="showcase-logo-img">
+        <div class="showcase-title-wrap">
+          <h1>VIDYASETU AI</h1>
+          <p>The Bridge of Knowledge & Intelligence</p>
+        </div>
+      </div>
+
+      <p class="showcase-description">
+        Your high-performance, private AI learning companion running directly on your hardware. No cloud tracking, zero latency streaming, and full offline RAG capability.
+      </p>
+
+      <div class="showcase-features">
+        <div class="feature-pill">
+          <span class="feature-pill__icon">🔒</span>
+          <div class="feature-pill__text">
+            <strong>Air-Gapped & Private</strong>
+            <span>Your code, notes, and chats never leave this machine</span>
+          </div>
+        </div>
+
+        <div class="feature-pill">
+          <span class="feature-pill__icon">⚡</span>
+          <div class="feature-pill__text">
+            <strong>Instant Token Streaming</strong>
+            <span>Direct local Ollama engine with zero network latency</span>
+          </div>
+        </div>
+
+        <div class="feature-pill">
+          <span class="feature-pill__icon">📚</span>
+          <div class="feature-pill__text">
+            <strong>Vector RAG Knowledge Base</strong>
+            <span>Ask questions across indexed PDFs, textbooks, and notes</span>
+          </div>
+        </div>
       </div>
     </div>
-    <h1>Login</h1>
-    <p class="simple-subtitle">Sign in to continue to your workspace.</p>
 
-    <form id="login-form" class="simple-form" novalidate>
-      <label>
-        <span>Email or Username</span>
-        <input class="input" type="text" id="login-identifier" name="identifier" placeholder="you@example.com" required>
-      </label>
-      <label>
-        <span>Password</span>
-        <input class="input" type="password" id="login-password" name="password" placeholder="Enter your password" required>
-      </label>
-      <button class="btn btn--primary btn--block" type="submit" id="login-submit">Login</button>
-    </form>
+    <!-- Right Login Card -->
+    <main class="auth-card">
+      <h2>Sign In</h2>
+      <p class="auth-subtitle">Access your local offline workspace</p>
 
-    <p class="simple-switch">New here? <a href="signup.html">Create an account</a></p>
-  </main>
+      <form id="login-form" class="auth-form" novalidate>
+        <label>
+          <span>Username or Email</span>
+          <input class="input" type="text" id="login-identifier" name="identifier" placeholder="Enter username or email" required autocomplete="username">
+        </label>
+        
+        <label>
+          <span>Password</span>
+          <input class="input" type="password" id="login-password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+        </label>
+        
+        <button class="btn btn--primary btn--block" type="submit" id="login-submit">
+          <span>Enter Workspace</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">Don't have an account? <a href="signup.html">Create one</a></p>
+      <p class="auth-switch" style="font-size:0.8rem; margin-top:0.2rem;">
+        <a href="index.html" style="color:var(--text-dim);">Skip to Guest Mode &rarr;</a>
+      </p>
+    </main>
+
+  </div>
 
   <div id="toast-container" class="toast-stack"></div>
 
-  <script src="../js/theme.js?v=6"></script>
-  <script src="../js/auth.js?v=6"></script>
-  <script src="../js/api.js?v=6"></script>
-  <script src="../js/ui.js?v=6"></script>
-  <script src="../js/login.js?v=6"></script>
+  <script src="../js/logo.js"></script>
+  <script src="../js/theme.js?v=13"></script>
+  <script src="../js/auth.js?v=13"></script>
+  <script src="../js/api.js?v=13"></script>
+  <script src="../js/ui.js?v=13"></script>
+  <script src="../js/login.js?v=13"></script>
 </body>
 </html>

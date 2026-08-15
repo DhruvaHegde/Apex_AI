@@ -2,6 +2,7 @@
   const state = {
     isSending: false,
     messages: [],
+    activeConversationId: null,
   };
 
   function escapeHtml(value) {
@@ -17,9 +18,7 @@
     if (!content) return "<p></p>";
 
     const normalizeCodeFences = (text) => {
-      // Ensure there's a newline after the language token so fences render correctly.
       let fixed = text.replace(/```([A-Za-z0-9_-]+)([^\n])/g, "```$1\n$2");
-      // If opening/closing backtick counts are unbalanced, close the fence at the end.
       const tickCount = (fixed.match(/```/g) || []).length;
       if (tickCount % 2 === 1) {
         fixed += "\n```";
@@ -28,15 +27,13 @@
     };
 
     const normalizedContent = normalizeCodeFences(String(content));
-
     const blocks = [];
     let prepared = normalizedContent.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
       const token = `__CODE_${blocks.length}__`;
-      blocks.push({ lang: lang || "text", code: code.trimEnd() });
+      blocks.push({ lang: lang || "code", code: code.trimEnd() });
       return token;
     });
 
-    // inline formatting and label highlighting
     prepared = escapeHtml(prepared)
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/\*([^*]+)\*/g, "<em>$1</em>")
@@ -94,34 +91,78 @@
     closeList();
 
     blocks.forEach((block, index) => {
-      const codeHtml = `<pre data-lang="${escapeHtml(block.lang)}"><code>${escapeHtml(block.code)}</code><button class="copy-code" type="button">Copy</button></pre>`;
+      const codeHtml = `
+        <pre data-lang="${escapeHtml(block.lang)}">
+          <code>${escapeHtml(block.code)}</code>
+          <button class="copy-code" type="button">Copy</button>
+        </pre>
+      `;
       html = html.replace(`__CODE_${index}__`, codeHtml);
     });
 
     return html || "<p></p>";
   }
 
-  function formatMeta(role) {
-    const now = new Date();
-    const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    return `${role === "ai" ? "Agent" : "You"} · ${time}`;
-  }
-
   function createMessage(role, content) {
     const article = document.createElement("article");
     article.className = `message message--${role}`;
 
+    let avatar;
+    if (role === "ai") {
+      avatar = document.createElement("img");
+      avatar.src = window.VIDYASETU_LOGO_URL || "../assets/logo.png";
+      avatar.alt = "AI Agent";
+      avatar.className = "avatar-logo-img";
+    } else {
+      avatar = document.createElement("div");
+      avatar.className = "user-avatar-badge";
+      avatar.textContent = "U";
+    }
+
     const body = document.createElement("div");
     body.className = "message__body";
+
+    const meta = document.createElement("div");
+    meta.className = "message__meta";
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    meta.textContent = role === "ai" ? `VIDYASETU Agent • ${timeStr}` : `You • ${timeStr}`;
 
     const bubble = document.createElement("div");
     bubble.className = "message__bubble";
     bubble.innerHTML = renderMarkdown(content);
 
-    body.append(bubble);
-    article.append(body);
+    body.append(meta, bubble);
+    article.append(avatar, body);
 
     attachCopyHandlers(bubble);
+    return article;
+  }
+
+  function createThinkingIndicator() {
+    const article = document.createElement("article");
+    article.className = "message message--ai thinking-message";
+    article.id = "thinking-indicator";
+
+    const avatar = document.createElement("img");
+    avatar.src = window.VIDYASETU_LOGO_URL || "../assets/logo.png";
+    avatar.alt = "AI";
+    avatar.className = "avatar-logo-img";
+
+    const body = document.createElement("div");
+    body.className = "message__body";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message__bubble thinking-bubble";
+    bubble.innerHTML = `
+      <span class="thinking-dot"></span>
+      <span class="thinking-dot"></span>
+      <span class="thinking-dot"></span>
+      <span style="font-size:0.8rem; color:var(--cyan-light); font-weight:600; margin-left:0.4rem;">Generating response...</span>
+    `;
+
+    body.append(bubble);
+    article.append(avatar, body);
     return article;
   }
 
@@ -133,10 +174,16 @@
         if (!code) return;
         try {
           await navigator.clipboard.writeText(code.textContent || "");
-          btn.textContent = "Copied";
-          setTimeout(() => (btn.textContent = "Copy"), 1400);
+          btn.textContent = "✓ Copied";
+          btn.style.background = "var(--emerald)";
+          btn.style.color = "#fff";
+          setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.style.background = "";
+            btn.style.color = "";
+          }, 1800);
         } catch (error) {
-          btn.textContent = "Failed";
+          btn.textContent = "Error";
           setTimeout(() => (btn.textContent = "Copy"), 1400);
         }
       });
@@ -156,37 +203,14 @@
     if (feed) feed.scrollTo({ top: feed.scrollHeight, behavior: "smooth" });
   }
 
-  function addAgentState(label, meta, details) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "agent-state";
-    wrapper.innerHTML = `
-      <span class="agent-state__pulse"></span>
-      <div>
-        <p class="agent-state__label">${escapeHtml(label)}</p>
-        <p class="agent-state__meta">${escapeHtml(meta || "")}</p>
-        <div class="agent-state__details">${escapeHtml(details || "")}</div>
-      </div>
-      <button class="agent-state__toggle" type="button">Details</button>
-    `;
-
-    const toggle = wrapper.querySelector(".agent-state__toggle");
-    const detailsNode = wrapper.querySelector(".agent-state__details");
-    if (toggle && detailsNode) {
-      toggle.addEventListener("click", () => {
-        const isOpen = wrapper.getAttribute("data-open") === "true";
-        wrapper.setAttribute("data-open", isOpen ? "false" : "true");
-      });
-      if (!details) {
-        toggle.style.display = "none";
-      }
-    }
-
-    appendToFeed(wrapper);
-    return wrapper;
+  function hideHeroWelcome() {
+    const hero = document.getElementById("hero-welcome");
+    if (hero) hero.style.display = "none";
   }
 
-  function removeState(element) {
-    if (element && element.remove) element.remove();
+  function showHeroWelcome() {
+    const hero = document.getElementById("hero-welcome");
+    if (hero) hero.style.display = "flex";
   }
 
   function setSending(isSending) {
@@ -196,10 +220,7 @@
     if (sendBtn) {
       sendBtn.disabled = isSending;
       const label = sendBtn.querySelector("span");
-      if (label) label.textContent = isSending ? "Sending" : "Send";
-    }
-    if (input) {
-      input.disabled = isSending;
+      if (label) label.textContent = isSending ? "..." : "Send";
     }
   }
 
@@ -217,41 +238,49 @@
     const input = document.getElementById("chat-input");
     const raw = typeof messageOverride === "string" ? messageOverride : input?.value || "";
     const message = raw.trim();
-    console.debug('[chat] handleSend invoked', { raw, messageOverrideProvided: typeof messageOverride === 'string' });
-    if (!message || state.isSending) {
-      console.debug('[chat] handleSend aborted', { messageEmpty: !message, isSending: state.isSending });
-      return;
-    }
+    if (!message || state.isSending) return;
 
+    hideHeroWelcome();
+
+    // Append user message
     const userMessage = createMessage("user", message);
     appendToFeed(userMessage);
-    console.debug('[chat] user message appended');
     resetComposer();
     setSending(true);
 
+    // Append thinking state
+    const thinking = createThinkingIndicator();
+    appendToFeed(thinking);
+
     try {
-      const aiView = createMessage("ai", "");
-      appendToFeed(aiView);
-      console.debug('[chat] calling sendMessageToAgent', { message });
+      let aiView = null;
 
       const result = await window.sendMessageToAgent(message, (partial) => {
-        console.debug('[chat] received partial chunk', { partial });
+        if (thinking && thinking.parentNode) thinking.remove();
+        if (!aiView) {
+          aiView = createMessage("ai", "");
+          appendToFeed(aiView);
+        }
         aiView.querySelector(".message__bubble").innerHTML = renderMarkdown(partial || "");
+        attachCopyHandlers(aiView);
         scrollFeedToBottom();
       });
 
-      console.debug('[chat] sendMessageToAgent result', result);
-      aiView.querySelector(".message__bubble").innerHTML = renderMarkdown(result?.text || "");
-    } catch (error) {
-      console.error('[chat] send error', error);
-      const errorMsg = "I’m running locally and couldn’t reach the backend. Try again in a moment.";
-      const bubble = document.querySelector(".message--ai:last-child .message__bubble") || document.querySelector(".chat-feed .message:last-child .message__bubble");
-      if (bubble) {
-        bubble.innerHTML = renderMarkdown(errorMsg);
+      if (thinking && thinking.parentNode) thinking.remove();
+
+      if (!aiView) {
+        aiView = createMessage("ai", result?.text || "");
+        appendToFeed(aiView);
       } else {
-        const aiMessage = createMessage("ai", errorMsg);
-        appendToFeed(aiMessage);
+        aiView.querySelector(".message__bubble").innerHTML = renderMarkdown(result?.text || "");
+        attachCopyHandlers(aiView);
       }
+    } catch (error) {
+      console.error("[chat] send error", error);
+      if (thinking && thinking.parentNode) thinking.remove();
+      const errorMsg = "⚠️ Could not reach local Ollama / FastAPI service. Please verify that `ollama serve` and the backend are running.";
+      const aiMessage = createMessage("ai", errorMsg);
+      appendToFeed(aiMessage);
       scrollFeedToBottom();
     } finally {
       setSending(false);
@@ -262,49 +291,211 @@
     const feed = document.getElementById("chat-feed");
     if (!feed) return;
     feed.innerHTML = "";
-    const hello = createMessage("ai", "New chat started. What should we tackle?");
-    appendToFeed(hello);
+    showHeroWelcome();
+    resetComposer();
+  }
+
+  // Bind Starter Prompt Cards
+  function bindStarterCards() {
+    document.querySelectorAll(".starter-card").forEach((card) => {
+      if (card.dataset.bound === "true") return;
+      card.addEventListener("click", () => {
+        const prompt = card.getAttribute("data-prompt");
+        if (prompt) {
+          handleSend(prompt);
+        }
+      });
+      card.dataset.bound = "true";
+    });
+  }
+
+  // Conversation Search Filtering
+  function initConversationSearch() {
+    const searchInput = document.getElementById("conversation-search");
+    if (!searchInput || searchInput.dataset.bound === "true") return;
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const items = document.querySelectorAll("#recent-chats .conversation-item");
+      items.forEach((item) => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? "flex" : "none";
+      });
+    });
+    searchInput.dataset.bound = "true";
+  }
+
+  // Document Modal & RAG Upload Handler
+  function initDocumentModal() {
+    const modal = document.getElementById("doc-modal");
+    const openBtn = document.getElementById("open-doc-modal-btn");
+    const attachBtn = document.getElementById("attach-btn");
+    const closeBtn = document.getElementById("close-doc-modal-btn");
+    const browseBtn = document.getElementById("browse-files-btn");
+    const fileInput = document.getElementById("modal-file-input");
+    const dropzone = document.getElementById("modal-dropzone");
+    const statusArea = document.getElementById("upload-status-area");
+    const statusText = document.getElementById("upload-status-text");
+
+    const openModal = () => {
+      if (modal) modal.classList.add("open");
+      loadDocumentList();
+    };
+
+    const closeModal = () => {
+      if (modal) modal.classList.remove("open");
+    };
+
+    if (openBtn) openBtn.addEventListener("click", openModal);
+    if (attachBtn) attachBtn.addEventListener("click", openModal);
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+
+    if (browseBtn && fileInput) {
+      browseBtn.addEventListener("click", () => fileInput.click());
+    }
+
+    if (dropzone && fileInput) {
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files.length) {
+          handleFileUpload(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files.length) {
+          handleFileUpload(fileInput.files[0]);
+        }
+      });
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      if (statusArea && statusText) {
+        statusArea.style.display = "block";
+        statusText.textContent = `Indexing "${file.name}" into Vector Knowledge Base...`;
+      }
+
+      try {
+        if (typeof window.uploadDocument === "function") {
+          await window.uploadDocument(file);
+          if (statusText) statusText.textContent = `✓ Successfully indexed "${file.name}"!`;
+          if (typeof window.showNotification === "function") {
+            window.showNotification(`Indexed ${file.name} successfully`, "success");
+          }
+          loadDocumentList();
+        } else {
+          throw new Error("Upload handler not connected");
+        }
+      } catch (err) {
+        console.error("Upload error", err);
+        if (statusText) statusText.textContent = `❌ Upload failed: ${err.message}`;
+      } finally {
+        setTimeout(() => {
+          if (statusArea) statusArea.style.display = "none";
+        }, 4000);
+      }
+    }
+
+    async function loadDocumentList() {
+      const list = document.getElementById("modal-doc-list");
+      if (!list) return;
+      try {
+        if (typeof window.getDocuments === "function") {
+          const docs = await window.getDocuments();
+          if (docs && docs.length) {
+            list.innerHTML = docs
+              .map(
+                (d) => `
+              <div class="chip" style="justify-content:space-between; width:100%;">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${escapeHtml(
+                  d.filename || d.name || "Document"
+                )}</span>
+                <small style="color:var(--text-dim);">${d.chunks || 1} chunks</small>
+              </div>
+            `
+              )
+              .join("");
+            return;
+          }
+        }
+        list.innerHTML = `<div class="chip chip--ghost" style="justify-content:center; color:var(--text-dim);">No documents indexed yet</div>`;
+      } catch (e) {
+        list.innerHTML = `<div class="chip chip--ghost" style="justify-content:center; color:var(--text-dim);">No documents indexed yet</div>`;
+      }
+    }
+  }
+
+  // Health check & Beacon Polling
+  async function checkBackendHealth() {
+    const beacon = document.getElementById("status-beacon");
+    const text = document.getElementById("status-text");
+    if (!beacon) return;
+
+    try {
+      const res = await fetch("http://localhost:8000/health", { method: "GET", cache: "no-cache" });
+      if (res.ok) {
+        beacon.classList.remove("status-beacon--offline");
+        if (text) text.textContent = "Connected";
+        beacon.title = "Ollama & FastAPI Backend are Online";
+      } else {
+        throw new Error("Status " + res.status);
+      }
+    } catch (e) {
+      beacon.classList.add("status-beacon--offline");
+      if (text) text.textContent = "Offline";
+      beacon.title = "Backend is currently unreachable";
+    }
   }
 
   function bindForm() {
     const form = document.getElementById("chat-form");
     const input = document.getElementById("chat-input");
-    const attachBtn = document.getElementById("attach-btn");
 
-   if (form && form.dataset.bound !== "true") {
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    handleSend();
-  });
-
-  form.dataset.bound = "true";
-}
-
- if (input && input.dataset.bound !== "true") {
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      handleSend();
+    if (form && form.dataset.formBound !== "true") {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        handleSend();
+      });
+      form.dataset.formBound = "true";
     }
-  });
 
-  input.dataset.bound = "true";
-}
-
-    if (attachBtn && attachBtn.dataset.bound !== "true") {
-      attachBtn.addEventListener("click", () => {
-        if (typeof window.startUploadFlow === "function") {
-          window.startUploadFlow();
-        } else {
-          console.info("Attachment hook: connect js/upload.js startUploadFlow");
+    if (input && input.dataset.keydownBound !== "true") {
+      // Plain ENTER = send message, SHIFT+ENTER = new line
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          if (event.shiftKey) {
+            // Allow multiline — do nothing, browser inserts newline naturally
+            return;
+          }
+          // Prevent default form submission / newline and send immediately
+          event.preventDefault();
+          handleSend();
         }
       });
-      attachBtn.dataset.bound = "true";
+      input.dataset.keydownBound = "true";
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     bindForm();
+    bindStarterCards();
+    initConversationSearch();
+    initDocumentModal();
+    checkBackendHealth();
+    setInterval(checkBackendHealth, 15000);
+
     if (typeof window.autoResize === "function") {
       const input = document.getElementById("chat-input");
       window.autoResize(input);
@@ -322,20 +513,19 @@
     ].filter(Boolean);
 
     const fallback = [
-      { id: "gemma3:9b", label: "Gemma3-9B" },
-      { id: "gemma3:1b", label: "Gemma3-1B" },
-      { id: "mistral:latest", label: "Mistral" },
-      { id: "deepseek-coder:latest", label: "DeepSeek" },
+      { id: "gemma3:latest", label: "Gemma 3 (Fast Local)" },
+      { id: "mistral:latest", label: "Mistral (General)" },
+      { id: "deepseek-coder:latest", label: "DeepSeek Coder (Coding)" },
     ];
 
     const applyOptions = (models, defaultId) => {
       const deduped = [];
       const seen = new Set();
       (models || []).forEach((m) => {
-        const id = m?.id;
+        const id = m?.id || m?.name;
         if (!id || seen.has(id)) return;
         seen.add(id);
-        deduped.push(m);
+        deduped.push({ id, label: m.label || m.name || id });
       });
 
       selects.forEach((sel) => {
@@ -343,7 +533,7 @@
         deduped.forEach((m) => {
           const opt = document.createElement("option");
           opt.value = m.id;
-          opt.textContent = m.label || m.id;
+          opt.textContent = m.label;
           sel.appendChild(opt);
         });
         const target = defaultId || deduped[0]?.id;
@@ -361,9 +551,6 @@
       applyOptions(models, res.defaultModel);
     } catch (error) {
       applyOptions(fallback, fallback[0].id);
-      if (typeof window.showNotification === "function") {
-        window.showNotification("Using fallback model list; Ollama not reachable.", "error");
-      }
     }
   }
 })();

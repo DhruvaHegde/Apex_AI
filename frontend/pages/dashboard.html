@@ -2,128 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=index.html">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VIDYASETU AI | Dashboard</title>
+  <title>VIDYASETU AI</title>
   <script>
-    (() => {
-      const stored = localStorage.getItem("vidyasetu_theme");
-      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const theme = stored || (prefersDark ? "dark" : "dark");
-      window.__VS_THEME = theme;
-      document.documentElement.dataset.theme = theme;
-      document.addEventListener("DOMContentLoaded", () => {
-        document.body.dataset.theme = theme;
-        if (typeof window.getToken === "function") {
-          const token = window.getToken();
-          if (!token) {
-            window.location.replace("login.html");
-          }
-        }
-      });
-    })();
+    window.location.replace("index.html");
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=6">
-  <link rel="stylesheet" href="../css/chat.css?v=6">
-  <link rel="icon" href="../assets/logo.png" type="image/png">
 </head>
-<body class="chat-page" data-page="chat">
-  <div class="chat-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__inner">
-        <div class="sidebar__header">
-          <div class="agent-id">
-            <div class="agent-id__avatar">V</div>
-            <div class="agent-id__meta">
-              <strong>Offline Agent</strong>
-              <small>Private, local, fast</small>
-            </div>
-          </div>
-          <button class="icon-btn mobile-only" id="sidebar-close-btn" aria-label="Close sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
-          </button>
-        </div>
-
-        <div class="sidebar__section">
-          <button id="new-chat-btn" class="sidebar__new">
-            <span class="plus">+</span>
-            <span>New Chat</span>
-          </button>
-        </div>
-
-        <div class="sidebar__section sidebar__section--scroll">
-          <p class="sidebar__label">RECENT</p>
-          <div class="sidebar__list" id="recent-chats"></div>
-        </div>
-
-        <div class="sidebar__footer">
-          <label class="theme-switch" id="theme-toggle">
-            <input type="checkbox" id="theme-toggle-input" aria-label="Toggle dark mode">
-            <span class="theme-switch__track"><span class="theme-switch__thumb"></span></span>
-            <span class="theme-switch__label">Dark mode</span>
-          </label>
-          <span class="sidebar__settings" aria-hidden="true">&nbsp;</span>
-        </div>
-      </div>
-    </aside>
-
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
-    <div class="chat-main">
-      <header class="topbar">
-        <button class="icon-btn" id="sidebar-open-btn" aria-label="Toggle sidebar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-        </button>
-        <div class="topbar__title">
-          <p class="eyebrow"><span class="eyebrow__line"></span>VIDYASETU AI</p>
-        </div>
-        <div class="topbar__actions">
-          <button class="chip chip--ghost" id="logout-btn" type="button">Logout</button>
-          <label class="model-pill">
-            <span>Model</span>
-            <select id="model-selector-top">
-              <option>Gemma3-1B</option>
-              <option>Gemma3-9B</option>
-              <option>Mistral</option>
-              <option>DeepSeek</option>
-            </select>
-          </label>
-          <span class="chip" id="user-chip">User</span>
-        </div>
-      </header>
-
-      <section class="chat-area">
-        <div id="chat-feed" class="chat-feed" aria-live="polite">
-          <article class="message message--ai">
-            <div class="message__body">
-              <div class="message__bubble">
-                <p>Hi, I'm your offline agent. Ask me anything and I'll keep it on this device.</p>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="composer-shell">
-          <div class="composer">
-            <button class="icon-btn" id="attach-btn" type="button" aria-label="Attach file">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13l5-5a3 3 0 114 4l-7 7a4 4 0 11-5.66-5.66l7-7" /></svg>
-            </button>
-            <form id="chat-form" class="composer__form">
-              <textarea id="chat-input" name="message" rows="1" placeholder="Message the agent..." autocomplete="off"></textarea>
-              <button class="send-btn" id="send-btn" type="submit" aria-label="Send message">
-                <span>Send</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14-6-6 14-2-6-6-2z" /></svg>
-              </button>
-            </form>
-          </div>
-          <p class="composer__hint">Shift+Enter for a new line - Runs fully offline</p>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <script src="../js/auth.js?v=6"></script>
-  <script src="../js/api.js?v=6"></script>
-  <script src="../js/ui.js?v=6"></script>
-  <script src="../js/chat.js?v=6"></script>
+<body>
+  <p>Redirecting to <a href="index.html">VIDYASETU-AI Chat Workspace</a>...</p>
 </body>
 </html>

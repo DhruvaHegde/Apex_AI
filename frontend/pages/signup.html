@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Signup | VIDYASETU-AI</title>
+  <title>Create Account | VIDYASETU-AI (Offline Agent)</title>
+
+  <!-- Preload fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
   <script>
     (() => {
       const stored = localStorage.getItem("vidyasetu_theme");
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const theme = stored || (prefersDark ? "dark" : "light");
+      const theme = stored || (prefersDark ? "dark" : "dark");
       window.__VS_THEME = theme;
       document.documentElement.dataset.theme = theme;
       document.addEventListener("DOMContentLoaded", () => {
@@ -19,51 +25,98 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=6">
-  <link rel="stylesheet" href="../css/auth.css?v=6">
+
+  <link rel="stylesheet" href="../css/style.css?v=10">
+  <link rel="stylesheet" href="../css/auth.css?v=10">
   <link rel="icon" href="../assets/logo.png" type="image/png">
 </head>
-<body class="auth-page simple-auth" data-page="signup">
-  <main class="simple-card">
-    <div class="simple-brand">
-      <span class="simple-brand__logo">V</span>
-      <div>
-        <strong>VIDYASETU-AI</strong>
-        <small>Offline Agent</small>
+<body class="auth-page" data-page="signup">
+  
+  <div class="auth-container">
+    
+    <!-- Left Showcase Column -->
+    <div class="auth-showcase">
+      <div class="showcase-badge">
+        <span class="showcase-badge__dot"></span>
+        <span>100% Offline Intelligence</span>
+      </div>
+
+      <div class="showcase-logo-wrap">
+        <img src="../assets/logo.png" alt="VIDYASETU-AI Official Logo" class="showcase-logo-img">
+        <div class="showcase-title-wrap">
+          <h1>VIDYASETU AI</h1>
+          <p>The Bridge of Knowledge & Intelligence</p>
+        </div>
+      </div>
+
+      <p class="showcase-description">
+        Create a local profile to persist your custom system prompts, vector document embeddings, and conversation histories securely.
+      </p>
+
+      <div class="showcase-features">
+        <div class="feature-pill">
+          <span class="feature-pill__icon">🎓</span>
+          <div class="feature-pill__text">
+            <strong>Personalized Study Progress</strong>
+            <span>Track learning roadmaps, coding history, and saved queries</span>
+          </div>
+        </div>
+
+        <div class="feature-pill">
+          <span class="feature-pill__icon">🛡️</span>
+          <div class="feature-pill__text">
+            <strong>Local SQLite & FAISS Database</strong>
+            <span>Zero external API keys or subscriptions required</span>
+          </div>
+        </div>
       </div>
     </div>
-    <h1>Create account</h1>
-    <p class="simple-subtitle">Join to start your offline workspace.</p>
 
-    <form id="signup-form" class="simple-form" novalidate>
-      <label>
-        <span>Username</span>
-        <input class="input" type="text" id="signup-username" name="username" placeholder="yourname" required>
-      </label>
-      <label>
-        <span>Email</span>
-        <input class="input" type="email" id="signup-email" name="email" placeholder="you@example.com" required>
-      </label>
-      <label>
-        <span>Password</span>
-        <input class="input" type="password" id="signup-password" name="password" placeholder="Create a password" required>
-      </label>
-      <label>
-        <span>Confirm Password</span>
-        <input class="input" type="password" id="signup-confirm-password" name="password_confirm" placeholder="Re-enter password" required>
-      </label>
-      <button class="btn btn--primary btn--block" type="submit" id="signup-submit">Signup</button>
-    </form>
+    <!-- Right Signup Card -->
+    <main class="auth-card">
+      <h2>Create Account</h2>
+      <p class="auth-subtitle">Initialize your private offline workspace</p>
 
-    <p class="simple-switch">Already have an account? <a href="login.html">Login</a></p>
-  </main>
+      <form id="signup-form" class="auth-form" novalidate>
+        <label>
+          <span>Username</span>
+          <input class="input" type="text" id="signup-username" name="username" placeholder="Choose a username" required autocomplete="username">
+        </label>
+        
+        <label>
+          <span>Email</span>
+          <input class="input" type="email" id="signup-email" name="email" placeholder="you@example.com" required autocomplete="email">
+        </label>
+        
+        <label>
+          <span>Password</span>
+          <input class="input" type="password" id="signup-password" name="password" placeholder="Create password" required autocomplete="new-password">
+        </label>
+        
+        <label>
+          <span>Confirm Password</span>
+          <input class="input" type="password" id="signup-confirm-password" name="password_confirm" placeholder="Confirm password" required autocomplete="new-password">
+        </label>
+        
+        <button class="btn btn--primary btn--block" type="submit" id="signup-submit">
+          <span>Create Account</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">Already registered? <a href="login.html">Sign In</a></p>
+      <p class="auth-switch" style="font-size:0.8rem; margin-top:0.2rem;">
+        <a href="index.html" style="color:var(--text-dim);">Skip to Guest Mode &rarr;</a>
+      </p>
+    </main>
+
+  </div>
 
   <div id="toast-container" class="toast-stack"></div>
 
-  <script src="../js/theme.js?v=6"></script>
-  <script src="../js/auth.js?v=6"></script>
-  <script src="../js/api.js?v=6"></script>
-  <script src="../js/ui.js?v=6"></script>
-  <script src="../js/signup.js?v=6"></script>
+  <script src="../js/theme.js?v=10"></script>
+  <script src="../js/auth.js?v=10"></script>
+  <script src="../js/api.js?v=10"></script>
+  <script src="../js/ui.js?v=10"></script>
+  <script src="../js/signup.js?v=10"></script>
 </body>
 </html>

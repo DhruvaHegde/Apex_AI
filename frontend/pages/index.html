@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VIDYASETU AI | Offline Agent</title>
+  <title>VIDYASETU AI | Offline Agentic Learning Assistant</title>
+  
+  <!-- Preload fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
   <script>
     (() => {
       const stored = localStorage.getItem("vidyasetu_theme");
@@ -13,125 +19,221 @@
       document.documentElement.dataset.theme = theme;
       document.addEventListener("DOMContentLoaded", () => {
         document.body.dataset.theme = theme;
+        const toggle = document.getElementById("theme-toggle-input");
+        if (toggle) toggle.checked = (theme === "dark");
       });
     })();
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=6">
-  <link rel="stylesheet" href="../css/chat.css?v=6">
+  
+  <link rel="stylesheet" href="../css/style.css?v=13">
+  <link rel="stylesheet" href="../css/chat.css?v=13">
   <link rel="icon" href="../assets/logo.png" type="image/png">
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      if (typeof window.getToken === "function") {
-        const token = window.getToken();
-        if (!token) {
-          window.location.replace("login.html");
-        }
-      }
-    });
-  </script>
 </head>
 <body class="chat-page" data-page="chat">
   <div class="chat-shell">
+    
+    <!-- Collapsible Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar__inner">
         <div class="sidebar__header">
-          <div class="agent-id">
-            <div class="agent-id__avatar">V</div>
-            <div class="agent-id__meta">
-              <strong>Offline Agent</strong>
-              <small>Private, local, fast</small>
+          <a href="index.html" class="sidebar-brand">
+            <img src="../assets/logo.png" alt="VIDYASETU AI" class="sidebar-brand__logo-img">
+            <div class="sidebar-brand__info">
+              <span class="sidebar-brand__name">VIDYASETU AI</span>
+              <span class="sidebar-brand__tag">Offline Agent</span>
             </div>
-          </div>
+          </a>
           <button class="icon-btn mobile-only" id="sidebar-close-btn" aria-label="Close sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
           </button>
         </div>
 
-        <div class="sidebar__section">
-          <button id="new-chat-btn" class="sidebar__new">
-            <span class="plus">+</span>
-            <span>New Chat</span>
-          </button>
+        <!-- New Chat CTA -->
+        <button id="new-chat-btn" class="sidebar__new" type="button">
+          <span class="plus">+</span>
+          <span>New Chat</span>
+        </button>
+
+        <!-- Search past chats -->
+        <div class="sidebar-search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="conversation-search" placeholder="Search conversations..." autocomplete="off">
         </div>
 
-        <div class="sidebar__section sidebar__section--scroll">
-          <p class="sidebar__label">RECENT</p>
-          <div class="sidebar__list" id="recent-chats"></div>
+        <!-- Recent Chats List -->
+        <div class="sidebar__section--scroll">
+          <p class="sidebar__label">Conversations</p>
+          <div class="sidebar__list" id="recent-chats">
+            <!-- Dynamic chats injected here -->
+          </div>
         </div>
 
+        <!-- Sidebar Footer & Controls -->
         <div class="sidebar__footer">
-          <label class="theme-switch" id="theme-toggle">
-            <input type="checkbox" id="theme-toggle-input" aria-label="Toggle dark mode">
-            <span class="theme-switch__track"><span class="theme-switch__thumb"></span></span>
-            <span class="theme-switch__label">Dark mode</span>
+          <label class="theme-switch" id="theme-toggle" title="Toggle Theme">
+            <input type="checkbox" id="theme-toggle-input">
+            <span class="theme-switch__track">
+              <span class="theme-switch__thumb"></span>
+            </span>
+            <span class="theme-switch__label">Dark Mode</span>
           </label>
-          <span class="sidebar__settings" aria-hidden="true"> </span>
+
+          <a href="settings.html" class="icon-btn icon-btn--ghost" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </a>
         </div>
       </div>
     </aside>
 
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-    <div class="chat-main">
+    <!-- Main Chat Workspace -->
+    <main class="chat-main">
+      <!-- Top Navigation Bar -->
       <header class="topbar">
-        <button class="icon-btn" id="sidebar-open-btn" aria-label="Toggle sidebar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
-        </button>
-        <div class="topbar__title">
-          <p class="eyebrow"><span class="eyebrow__line"></span>VIDYASETU AI</p>
+        <div class="topbar__left">
+          <button class="icon-btn" id="sidebar-open-btn" aria-label="Toggle sidebar" title="Toggle Sidebar">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          </button>
+          
+          <div class="topbar__title">
+            <img src="../assets/logo.png" alt="Logo" class="topbar-logo-img">
+            <h1>VIDYASETU AI</h1>
+          </div>
         </div>
+
         <div class="topbar__actions">
-          <a class="chip chip--ghost" href="login.html">Login</a>
-          <a class="chip chip--ghost" href="signup.html">Signup</a>
-          <button class="chip chip--ghost" id="logout-btn" type="button">Logout</button>
-          <label class="model-pill">
-            <span>Model</span>
+          <!-- Connection Beacon -->
+          <div class="status-beacon" id="status-beacon" title="Backend Status">
+            <span class="status-beacon__dot"></span>
+            <span id="status-text">Connected</span>
+          </div>
+
+          <!-- Document Upload / RAG Modal Button -->
+          <button class="chip chip--cyan" id="open-doc-modal-btn" type="button" title="Manage Documents & Knowledge Base">
+            <svg style="width:1rem;height:1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            <span>Knowledge Base</span>
+          </button>
+
+          <!-- Model Selector Pill -->
+          <label class="model-pill" title="Switch Active AI Model">
+            <svg style="width:1rem;height:1rem;stroke:var(--cyan-light)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
             <select id="model-selector-top">
-              <option>Gemma3-1B</option>
-              <option>Gemma3-9B</option>
-              <option>Mistral</option>
-              <option>DeepSeek</option>
+              <option value="gemma3:latest">Gemma 3 (Fast Local)</option>
+              <option value="mistral">Mistral (General)</option>
+              <option value="deepseek-coder:latest">DeepSeek Coder (Coding)</option>
             </select>
           </label>
-          <span class="chip" id="user-chip">Local-only</span>
+
+          <!-- User status chip -->
+          <span class="chip chip--ghost" id="user-chip">Offline User</span>
+          
+          <button class="icon-btn icon-btn--ghost" id="logout-btn" type="button" title="Logout">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
         </div>
       </header>
 
+      <!-- Chat Feed / Messages Area -->
       <section class="chat-area">
         <div id="chat-feed" class="chat-feed" aria-live="polite">
-          <article class="message message--ai">
-            <div class="message__avatar">VA</div>
-            <div class="message__body">
-              <div class="message__meta">Agent - just now</div>
-              <div class="message__bubble">
-                <p>Hi, I'm your offline agent. Ask me anything and I'll keep it on this device.</p>
+          
+          <!-- Hero Welcome & Starter Prompts -->
+          <div class="hero-welcome" id="hero-welcome">
+            <img src="../assets/logo.png" alt="VIDYASETU AI Logo" class="hero-logo-img">
+            <div class="hero-welcome__heading">
+              <h2>VIDYASETU AI</h2>
+              <p>The Bridge of Knowledge & Intelligence. 100% offline, ultra-fast, and secure on your hardware.</p>
+            </div>
+
+            <!-- 4 Quick-Start Prompt Cards -->
+            <div class="starter-prompts">
+              <div class="starter-card" data-prompt="Explain how neural networks and backpropagation work with intuitive analogies.">
+                <span class="starter-card__icon">🧠</span>
+                <strong>Explain Complex Concepts</strong>
+                <span>Clear, step-by-step breakdown of difficult topics</span>
+              </div>
+              <div class="starter-card" data-prompt="Write a clean, optimized Python function to solve binary search with example inputs.">
+                <span class="starter-card__icon">⚡</span>
+                <strong>Code & Debugging</strong>
+                <span>Generate algorithms, review code, or fix errors</span>
+              </div>
+              <div class="starter-card" data-prompt="Create a structured 4-week study plan to master Machine Learning and Python.">
+                <span class="starter-card__icon">📚</span>
+                <strong>Study Roadmap</strong>
+                <span>Personalized curriculum and structured milestones</span>
+              </div>
+              <div class="starter-card" data-prompt="Summarize key takeaways and insights from my indexed knowledge base documents.">
+                <span class="starter-card__icon">📄</span>
+                <strong>Document Analysis (RAG)</strong>
+                <span>Ask questions directly across your indexed PDFs</span>
               </div>
             </div>
-          </article>
+          </div>
+
         </div>
 
+        <!-- Composer Fixed Floating Shell -->
         <div class="composer-shell">
           <div class="composer">
-            <button class="icon-btn" id="attach-btn" type="button" aria-label="Attach file">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13l5-5a3 3 0 114 4l-7 7a4 4 0 11-5.66-5.66l7-7" /></svg>
+            <button class="icon-btn" id="attach-btn" type="button" aria-label="Upload Knowledge Document" title="Attach Document / RAG">
+              <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
+
             <form id="chat-form" class="composer__form">
-              <textarea id="chat-input" name="message" rows="1" placeholder="Message the agent..." autocomplete="off"></textarea>
+              <textarea id="chat-input" name="message" rows="1" placeholder="Ask anything... (Enter to send, Shift+Enter for new line)" autocomplete="off"></textarea>
               <button class="send-btn" id="send-btn" type="submit" aria-label="Send message">
                 <span>Send</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l14-6-6 14-2-6-6-2z" /></svg>
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               </button>
             </form>
           </div>
-          <p class="composer__hint">Shift+Enter for a new line - Runs fully offline</p>
+          <p class="composer__hint">🔒 100% Offline & Private &bull; Press Enter to Send &bull; Shift+Enter for New Line</p>
         </div>
       </section>
+    </main>
+  </div>
+
+  <!-- Document & Knowledge Base Upload Modal -->
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Knowledge Base & Documents</h3>
+        <button class="icon-btn icon-btn--ghost" id="close-doc-modal-btn" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone" id="modal-dropzone">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <strong>Drag & drop PDF or text documents</strong>
+          <span>Supports .pdf, .txt, .md (Max 50MB)</span>
+          <input type="file" id="modal-file-input" accept=".pdf,.txt,.md" style="display:none;">
+          <button class="btn btn--secondary btn--sm" type="button" id="browse-files-btn" style="margin-top:0.4rem;">Browse File</button>
+        </div>
+
+        <div id="upload-status-area" style="display:none;">
+          <div class="chip chip--gold" id="upload-status-text">Indexing document...</div>
+        </div>
+
+        <div>
+          <p class="sidebar__label" style="margin-bottom:0.5rem;">Indexed Documents</p>
+          <div id="modal-doc-list" style="display:flex; flex-direction:column; gap:0.4rem; max-height:160px; overflow-y:auto;">
+            <div class="chip chip--ghost" style="justify-content:center; color:var(--text-dim);">No documents indexed yet</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script src="../js/auth.js?v=6"></script>
-  <script src="../js/api.js?v=6"></script>
-  <script src="../js/ui.js?v=6"></script>
-  <script src="../js/chat.js?v=6"></script>
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-stack"></div>
+
+  <!-- Core Scripts -->
+  <script src="../js/logo.js"></script>
+  <script src="../js/auth.js?v=13"></script>
+  <script src="../js/api.js?v=13"></script>
+  <script src="../js/ui.js?v=13"></script>
+  <script src="../js/chat.js?v=13"></script>
 </body>
 </html>
