@@ -1,4 +1,5 @@
 # VIDYASETU-AI
+<img width="1600" height="899" alt="WhatsApp Image 2026-08-15 at 3 18 55 PM" src="https://github.com/user-attachments/assets/69e1fb5a-1e2a-424a-82bc-ab05cd02d649" />
 
 **A fully offline, production-ready ChatGPT-like AI assistant that runs entirely on your local machine.**
 
