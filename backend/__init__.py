@@ -1,3 +1,0 @@
-"""
-VIDYASETU-AI Backend Package
-"""

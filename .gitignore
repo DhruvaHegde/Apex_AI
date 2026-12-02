@@ -1,23 +1,29 @@
-# Python
-venv/
-__pycache__/
-*.pyc
-
-# Database
-*.db
-
-# Environment
+# Environments and secrets
 .env
+.env.local
+*.env
 
-# VS Code
+# Dependencies
+venv/
+node_modules/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Data, vector stores and uploads
+backend/data/
+data/
+
+# Frontend builds
+dist/
+dist-ssr/
+
+# IDE and OS
 .vscode/
-
-# Logs
-logs/
-*.log
-
-# OS files
+.idea/
 .DS_Store
 Thumbs.db
-uvicorn.err
-uvicorn.out
+*.log
